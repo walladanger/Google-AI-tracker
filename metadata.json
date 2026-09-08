@@ -1,0 +1,6 @@
+{
+  "name": "Gemini Credit & Quota Tracker",
+  "description": "Desktop taskbar and Chrome extension monitor for tracking Gemini, Anthropic Claude, and OpenAI ChatGPT usage credits, consumer rolling windows, and rate limits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

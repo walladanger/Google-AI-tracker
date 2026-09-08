@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <!-- Background squircle -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  
+  <!-- Outer gauge ring -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#334155" stroke-width="24" stroke-linecap="round"/>
+  <!-- Progress arc (approx 75%) -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="url(#geminiGrad)" stroke-width="24" stroke-linecap="round"
+          stroke-dasharray="1131" stroke-dashoffset="320" transform="rotate(-90 256 256)"/>
+  
+  <!-- Gemini Four-point Sparkle in Center -->
+  <path d="M 256 128 C 256 198 256 256 198 256 C 256 256 256 314 256 384 C 256 314 256 256 314 256 C 256 256 256 198 256 128 Z" fill="url(#geminiGrad)"/>
+  <circle cx="256" cy="256" r="16" fill="#ffffff" />
+  
+  <!-- Mini status dot -->
+  <circle cx="384" cy="384" r="28" fill="#10b981" stroke="#090d16" stroke-width="8"/>
+</svg>
