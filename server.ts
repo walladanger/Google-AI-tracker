@@ -35,6 +35,12 @@ app.get("/api/download-zip", (_req, res) => {
   res.download(zipPath, "gemini-quota-tracker.zip");
 });
 
+// Download Launch Risk Audit & Production Readiness Report
+app.get("/api/download-audit-report", (_req, res) => {
+  const filePath = path.join(process.cwd(), "public", "audit-and-production-readiness-report.txt");
+  res.download(filePath, "gemini-tracker-launch-audit-report.txt");
+});
+
 // Built-in specs for various spaces and providers
 const DEFAULT_LIMIT_PRESETS = [
   {

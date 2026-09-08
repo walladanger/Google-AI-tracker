@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Clock, 
   Zap, 
@@ -31,7 +31,14 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
   onOpenTesterWithSpace,
   onDeleteSpace,
 }) => {
+  const [isResetting, setIsResetting] = useState(false);
   const { formatted: renewalCountdown, totalSeconds, isPast } = formatRemainingTime(space.nextRenewalAt, currentTime);
+
+  const handleResetClick = () => {
+    setIsResetting(true);
+    onResetMeters(space.id);
+    setTimeout(() => setIsResetting(false), 600);
+  };
 
   // Calculate percentages
   const creditLimit = space.creditLimit || 1;
@@ -45,9 +52,9 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
   const isWarning = !isCritical && (creditPercent >= 75 || rpmPercent >= 75 || tpmPercent >= 75);
 
   const getStatusColor = () => {
-    if (isCritical) return 'border-rose-500/60 shadow-rose-500/10';
-    if (isWarning) return 'border-amber-500/50 shadow-amber-500/10';
-    return 'border-slate-800 hover:border-slate-700';
+    if (isCritical) return 'border-rose-500/50 shadow-rose-950/20';
+    if (isWarning) return 'border-amber-500/40 shadow-amber-950/20';
+    return 'border-white/[0.08] hover:border-white/[0.18]';
   };
 
   const getGaugeColor = () => {
@@ -65,24 +72,24 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
   return (
     <div 
       id={`space-card-${space.id}`}
-      className={`bg-slate-900/90 rounded-2xl border p-5 transition-all shadow-lg flex flex-col justify-between ${getStatusColor()}`}
+      className={`bg-neutral-950/70 backdrop-blur-xl rounded-2xl border p-5 transition-all duration-300 shadow-2xl shadow-black/80 flex flex-col justify-between hover:border-white/[0.18] hover:bg-neutral-900/80 group ${getStatusColor()}`}
     >
       <div>
         {/* Card Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/60">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 bg-neutral-900 px-2 py-0.5 rounded-md border border-neutral-800">
                 {space.category}
               </span>
-              <span className="text-[11px] text-sky-400 bg-sky-950/60 px-2 py-0.5 rounded-md border border-sky-800/40">
+              <span className="text-[11px] font-medium text-neutral-300 bg-neutral-800/80 px-2 py-0.5 rounded-md border border-white/[0.08]">
                 {space.tier}
               </span>
             </div>
             <h3 className="text-base font-bold text-white tracking-tight truncate" title={space.name}>
               {space.name}
             </h3>
-            <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">
+            <p className="text-xs text-neutral-400 line-clamp-1 mt-0.5">
               {space.description}
             </p>
           </div>
@@ -228,19 +235,13 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
       </div>
 
       {/* Card Action Controls */}
-      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           {/* Test button */}
           <button
             id={`test-inference-btn-${space.id}`}
             onClick={() => onOpenTesterWithSpace(space.id)}
-            className={`flex items-center gap-1 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow transition cursor-pointer ${
-              space.provider === 'anthropic'
-                ? 'bg-amber-700 hover:bg-amber-600'
-                : space.provider === 'openai'
-                ? 'bg-emerald-700 hover:bg-emerald-600'
-                : 'bg-sky-600 hover:bg-sky-500'
-            }`}
+            className="flex items-center gap-1.5 bg-white text-black hover:bg-neutral-200 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-md transition-all cursor-pointer"
             title="Open live test & rate limit inspector"
           >
             <Play className="w-3 h-3 fill-current" />
@@ -252,34 +253,34 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
             <button
               id={`log-prompt-btn-${space.id}`}
               onClick={() => onSimulateBurst(space.id)}
-              className="flex items-center gap-1 bg-purple-600/90 hover:bg-purple-600 text-purple-100 border border-purple-500/50 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow"
+              className="flex items-center gap-1 bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
               title="Click when you prompt in web chat to record usage in your rolling window"
             >
-              <TrendingUp className="w-3 h-3 text-purple-200" />
+              <TrendingUp className="w-3 h-3 text-purple-300" />
               <span>+1 Prompt</span>
             </button>
           ) : (
             <button
               id={`simulate-burst-btn-${space.id}`}
               onClick={() => onSimulateBurst(space.id)}
-              className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"
+              className="flex items-center gap-1 bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 border border-white/[0.08] px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer group"
               title="Simulate burst traffic (+3 requests, tokens) to test alert triggers"
             >
-              <TrendingUp className="w-3 h-3 text-amber-400" />
+              <TrendingUp className="w-3 h-3 text-amber-400 group-hover:scale-110 transition-transform" />
               <span>Burst +3</span>
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-1">
-          {/* Reset meters */}
+          {/* Reset meters with spinning icon animation */}
           <button
             id={`reset-meter-btn-${space.id}`}
-            onClick={() => onResetMeters(space.id)}
-            className="p-1.5 text-slate-400 hover:text-slate-200 bg-slate-800/70 hover:bg-slate-800 rounded-lg border border-slate-700/60 transition cursor-pointer"
+            onClick={handleResetClick}
+            className="p-1.5 text-neutral-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] rounded-lg border border-white/[0.08] transition cursor-pointer group"
             title="Reset used meters for this space"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className={`w-3.5 h-3.5 transition-transform duration-500 ${isResetting ? 'animate-spin text-white' : 'group-hover:-rotate-180'}`} />
           </button>
 
           {/* Delete button if custom */}
@@ -287,7 +288,7 @@ export const SpaceCard: React.FC<SpaceCardProps> = ({
             <button
               id={`delete-space-btn-${space.id}`}
               onClick={() => onDeleteSpace(space.id)}
-              className="p-1.5 text-slate-400 hover:text-rose-400 bg-slate-800/70 hover:bg-slate-800 rounded-lg border border-slate-700/60 transition cursor-pointer"
+              className="p-1.5 text-neutral-400 hover:text-rose-400 bg-white/[0.06] hover:bg-rose-950/40 rounded-lg border border-white/[0.08] hover:border-rose-800/40 transition cursor-pointer"
               title="Remove custom space"
             >
               <Trash2 className="w-3.5 h-3.5" />

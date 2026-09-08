@@ -30,6 +30,8 @@ import { AddSpaceModal } from './components/AddSpaceModal';
 import { ExtensionExportModal } from './components/ExtensionExportModal';
 import { NotificationCenter } from './components/NotificationCenter';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { SettingsModal } from './components/SettingsModal';
+import { THEME_PRESETS } from './utils/theme';
 import { formatRemainingTime, formatTimestamp } from './utils/time';
 
 export default function App() {
@@ -43,6 +45,7 @@ export default function App() {
   const [isAddSpaceOpen, setIsAddSpaceOpen] = useState(false);
   const [isExportExtensionOpen, setIsExportExtensionOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const {
     spaces,
@@ -51,6 +54,8 @@ export default function App() {
     currentTime,
     soundEnabled,
     toggleSound,
+    colorScheme,
+    setColorScheme,
     recordUsage,
     resetSpaceUsage,
     resetAllToDefault,
@@ -59,6 +64,8 @@ export default function App() {
     clearAlerts,
     markAlertRead,
   } = useQuotaStore();
+
+  const theme = THEME_PRESETS[colorScheme] || THEME_PRESETS['vercel-noir'];
 
   const unreadAlertsCount = alerts.filter(a => !a.read).length;
 
@@ -150,7 +157,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+    <div className={`min-h-screen ${theme.colors.bg} text-neutral-100 font-sans flex flex-col selection:bg-white/20 selection:text-white transition-colors duration-300`}>
       {/* Primary Navigation */}
       <Navbar
         viewMode={viewMode}
@@ -166,6 +173,8 @@ export default function App() {
         onOpenAddSpace={() => setIsAddSpaceOpen(true)}
         onOpenExportExtension={() => setIsExportExtensionOpen(true)}
         onResetAll={resetAllToDefault}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        colorScheme={colorScheme}
       />
 
       {/* Main View Router */}
@@ -196,26 +205,26 @@ export default function App() {
           {/* Top Metric Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Total Active Quotas */}
-            <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+            <div className="bg-neutral-950/70 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 shadow-xl flex items-center justify-between hover:border-white/[0.14] transition-all">
               <div>
-                <span className="text-xs uppercase font-semibold text-slate-400">Tracked Spaces</span>
+                <span className="text-xs uppercase font-semibold text-neutral-400">Tracked Spaces</span>
                 <div className="text-2xl font-black text-white mt-0.5 tracking-tight flex items-baseline gap-2">
                   <span>{totalSpacesCount}</span>
-                  <span className="text-xs font-normal text-slate-400">Environments</span>
+                  <span className="text-xs font-normal text-neutral-400">Environments</span>
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">
+                <div className="text-[11px] text-neutral-400 mt-1">
                   Google AI Studio, Antigravity, Vertex
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-sky-950/80 border border-sky-800/60 flex items-center justify-center text-sky-400">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-neutral-200">
                 <Layers className="w-5 h-5" />
               </div>
             </div>
 
             {/* Quota Limit Health */}
-            <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+            <div className="bg-neutral-950/70 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 shadow-xl flex items-center justify-between hover:border-white/[0.14] transition-all">
               <div>
-                <span className="text-xs uppercase font-semibold text-slate-400">Quota Health</span>
+                <span className="text-xs uppercase font-semibold text-neutral-400">Quota Health</span>
                 <div className="text-2xl font-black text-white mt-0.5 tracking-tight flex items-baseline gap-2">
                   {criticalCount > 0 ? (
                     <span className="text-rose-400">{criticalCount} Critical</span>
@@ -225,70 +234,70 @@ export default function App() {
                     <span className="text-emerald-400">All Healthy</span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">
+                <div className="text-[11px] text-neutral-400 mt-1">
                   {criticalCount > 0 ? `${criticalCount} space near 90%+ limit` : 'No rate limit bottlenecks'}
                 </div>
               </div>
               <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
                 criticalCount > 0 
-                  ? 'bg-rose-950/80 border-rose-800 text-rose-400 animate-pulse'
+                  ? 'bg-rose-950/60 border-rose-800/60 text-rose-400 animate-pulse'
                   : warningCount > 0
-                  ? 'bg-amber-950/80 border-amber-800 text-amber-400'
-                  : 'bg-emerald-950/80 border-emerald-800 text-emerald-400'
+                  ? 'bg-amber-950/60 border-amber-800/60 text-amber-400'
+                  : 'bg-emerald-950/60 border-emerald-800/60 text-emerald-400'
               }`}>
                 {criticalCount > 0 ? <ShieldAlert className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
               </div>
             </div>
 
             {/* Next Earliest Renewal Countdown */}
-            <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+            <div className="bg-neutral-950/70 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 shadow-xl flex items-center justify-between hover:border-white/[0.14] transition-all">
               <div>
-                <span className="text-xs uppercase font-semibold text-slate-400">Earliest Renewal</span>
-                <div className="text-2xl font-mono font-extrabold text-sky-300 mt-0.5 tracking-tight truncate max-w-[180px]">
+                <span className="text-xs uppercase font-semibold text-neutral-400">Earliest Renewal</span>
+                <div className="text-2xl font-mono font-extrabold text-neutral-100 mt-0.5 tracking-tight truncate max-w-[180px]">
                   {earliestRenewalTime}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1 truncate max-w-[200px]" title={earliestRenewalSpace?.name}>
+                <div className="text-[11px] text-neutral-400 mt-1 truncate max-w-[200px]" title={earliestRenewalSpace?.name}>
                   {earliestRenewalSpace?.name || 'All current'}
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-indigo-950/80 border border-indigo-800/60 flex items-center justify-center text-indigo-400">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-neutral-300">
                 <Clock className="w-5 h-5" />
               </div>
             </div>
 
             {/* Extension / Taskbar Quick Launch */}
-            <div className="bg-gradient-to-br from-slate-900 to-purple-950/40 border border-purple-900/40 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+            <div className="bg-neutral-950/70 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 shadow-xl flex items-center justify-between hover:border-white/[0.14] transition-all">
               <div>
-                <span className="text-xs uppercase font-semibold text-purple-300">Dock &amp; Extension</span>
+                <span className="text-xs uppercase font-semibold text-neutral-400">Dock &amp; Extension</span>
                 <div className="flex items-center gap-2 mt-2">
                   <button
                     onClick={() => setViewMode('taskbar-widget')}
-                    className="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] text-white px-2.5 py-1 rounded-lg border border-white/[0.08] transition cursor-pointer flex items-center gap-1"
                   >
-                    <Laptop className="w-3 h-3 text-sky-400" />
+                    <Laptop className="w-3 h-3 text-neutral-300" />
                     <span>Taskbar</span>
                   </button>
 
                   <button
                     onClick={() => setViewMode('extension-popup')}
-                    className="text-xs font-semibold bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 px-2.5 py-1 rounded-lg border border-purple-500/40 transition cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 px-2.5 py-1 rounded-lg border border-white/[0.08] transition cursor-pointer flex items-center gap-1"
                   >
-                    <Chrome className="w-3 h-3 text-purple-300" />
+                    <Chrome className="w-3 h-3 text-neutral-300" />
                     <span>Extension</span>
                   </button>
                 </div>
-                <div className="text-[10px] text-slate-400 mt-2">
+                <div className="text-[10px] text-neutral-400 mt-2">
                   Instant switch or export package
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-purple-950/80 border border-purple-800/60 flex items-center justify-center text-purple-300">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-neutral-300">
                 <Chrome className="w-5 h-5" />
               </div>
             </div>
           </div>
 
           {/* Filter Bar & Search */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/70 p-3 rounded-2xl border border-slate-800/80">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-neutral-950/70 backdrop-blur-xl p-3 rounded-2xl border border-white/[0.08] shadow-lg">
             {/* Category Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
               {['All', 'Google AI Studio', 'Antigravity', 'Vertex AI', 'Subscriptions', 'Developer APIs', 'Other Providers'].map((cat) => (
@@ -297,8 +306,8 @@ export default function App() {
                   onClick={() => setActiveCategory(cat)}
                   className={`text-xs font-medium px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap ${
                     activeCategory === cat
-                      ? 'bg-sky-600 text-white shadow-sm'
-                      : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                      ? 'bg-white text-black shadow-md font-semibold'
+                      : 'bg-white/[0.04] text-neutral-400 hover:text-white border border-white/[0.06] hover:border-white/[0.12]'
                   }`}
                 >
                   {cat}
@@ -313,7 +322,7 @@ export default function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search models, spaces, tiers..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-white/30 transition-colors"
               />
             </div>
           </div>
@@ -334,28 +343,28 @@ export default function App() {
           </div>
 
           {/* Telemetry & Activity Log Stream */}
-          <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+          <div className="bg-neutral-950/70 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-5 shadow-xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3">
               <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-sky-400" />
+                <Terminal className="w-4 h-4 text-neutral-300" />
                 <h3 className="text-xs font-bold text-white uppercase tracking-wider">
                   Live Usage &amp; Inference Telemetry Log
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono">
+              <span className="text-[11px] text-neutral-400 font-mono">
                 {logs.length} logged events
               </span>
             </div>
 
             {logs.length === 0 ? (
-              <div className="text-center py-6 text-slate-500 text-xs">
+              <div className="text-center py-6 text-neutral-500 text-xs">
                 No usage events recorded yet. Click <strong>Test Inference</strong> or <strong>Burst +3</strong> above to generate live traffic and watch limits deduct.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="text-slate-400 border-b border-slate-800/80 text-[11px]">
+                    <tr className="text-neutral-400 border-b border-white/[0.08] text-[11px]">
                       <th className="pb-2 font-medium">Time</th>
                       <th className="pb-2 font-medium">Target Space</th>
                       <th className="pb-2 font-medium">Model</th>
@@ -364,25 +373,25 @@ export default function App() {
                       <th className="pb-2 font-medium">Prompt Snippet</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/40 font-mono">
+                  <tbody className="divide-y divide-white/[0.05] font-mono">
                     {logs.slice(0, 8).map((log) => (
-                      <tr key={log.id} className="text-slate-300 hover:bg-slate-800/30">
-                        <td className="py-2.5 text-slate-400 text-[11px] whitespace-nowrap">
+                      <tr key={log.id} className="text-neutral-300 hover:bg-white/[0.02]">
+                        <td className="py-2.5 text-neutral-400 text-[11px] whitespace-nowrap">
                           {formatTimestamp(log.timestamp)}
                         </td>
                         <td className="py-2.5 font-sans font-semibold text-white whitespace-nowrap">
                           {log.spaceName}
                         </td>
-                        <td className="py-2.5 text-sky-300 text-[11px] whitespace-nowrap">
+                        <td className="py-2.5 text-neutral-300 text-[11px] whitespace-nowrap">
                           {log.model}
                         </td>
-                        <td className="py-2.5 text-slate-200">
+                        <td className="py-2.5 text-neutral-200">
                           +{log.tokensUsed}
                         </td>
-                        <td className="py-2.5 text-slate-400 text-[11px]">
+                        <td className="py-2.5 text-neutral-400 text-[11px]">
                           {log.latencyMs ? `${log.latencyMs}ms` : '—'}
                         </td>
-                        <td className="py-2.5 font-sans text-slate-400 text-[11px] truncate max-w-xs">
+                        <td className="py-2.5 font-sans text-neutral-400 text-[11px] truncate max-w-xs">
                           {log.promptSnippet}
                         </td>
                       </tr>
@@ -427,6 +436,13 @@ export default function App() {
         onMarkRead={markAlertRead}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
+      />
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        currentColorScheme={colorScheme}
+        onSelectColorScheme={setColorScheme}
       />
     </div>
   );

@@ -1,0 +1,176 @@
+================================================================================
+GEMINI CREDIT & QUOTA TRACKER - LAUNCH RISK AUDIT & PRODUCTION READINESS REPORT
+================================================================================
+Timestamp: 2026-09-08
+Target System: Gemini, Anthropic Claude & OpenAI Quota Tracker
+Runtime: Node.js / Express (Port 3000) + React (TypeScript / Vite / Tailwind)
+Repository: Full-Stack SPA with Server Telemetry Proxies
+
+--------------------------------------------------------------------------------
+PART 1: AUDIT OF THE SIX COMMON LAUNCH RISKS
+--------------------------------------------------------------------------------
+
+1. CLIENT-SIDE DATABASE KEYS WITH NO ROW-LEVEL SECURITY (RLS)
+   -----------------------------------------------------------
+   Verdict: NOT FOUND
+   Evidence:
+   - There are no client-side database SDKs (Supabase, Firebase Firestore, AWS DynamoDB,
+     CouchDB, Prisma, or PostgreSQL clients) configured or imported in package.json (lines 14-38).
+   - Zero database initialization calls or connection strings exist in the src/ directory.
+   - User state (spaces, consumption metrics, alerts, preferences) is persisted entirely
+     client-side in the browser's localStorage using local keys (SPACES_KEY, ALERTS_KEY,
+     LOGS_KEY, SETTINGS_KEY) declared in /src/hooks/useQuotaStore.ts (lines 8-11 and lines 14-33).
+
+
+2. AUTHORIZATION ENFORCED ONLY IN THE UI, NOT ON SERVER ROUTE OR QUERY
+   -------------------------------------------------------------------
+   Verdict: NOT FOUND (for the UI-only gating anti-pattern)
+            CONFIRMED (that server endpoints lack any authorization)
+   Evidence:
+   - The anti-pattern of gating features exclusively in UI components (e.g. role-checking
+     buttons or conditional rendering while leaving backend queries unguarded) does not
+     exist because the application implements no authentication or user session model
+     in src/ (no login forms, JWT decoding, user roles, or permission checks).
+   - However, the server endpoints themselves operate with no authorization requirements.
+     For example, in /server.ts:
+     * Line 535: app.all("/api/gemini/ping", ...)
+     * Line 604: app.post("/api/gemini/run-inference", ...)
+     * Line 209: app.post("/api/anthropic/status", ...)
+     * Line 301: app.post("/api/anthropic/run-inference", ...)
+     * Line 386: app.post("/api/openai/status", ...)
+     * Line 465: app.post("/api/openai/run-inference", ...)
+     Any client able to reach the network port can invoke these routes without supplying
+     a session token, cookie, or API key.
+
+
+3. SECRETS (PAYMENT, AI PROVIDER, SERVICE KEYS) REACHABLE FROM THE BROWSER BUNDLE
+   -------------------------------------------------------------------------------
+   Verdict: NOT FOUND
+   Evidence:
+   - AI provider secrets (GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY) are accessed
+     strictly inside the Node.js process environment via process.env in /server.ts:
+     * Line 16:  process.env.GEMINI_API_KEY
+     * Line 188: process.env.ANTHROPIC_API_KEY
+     * Line 387: process.env.OPENAI_API_KEY
+   - The status endpoint /api/keys-status in /server.ts (lines 179-185) exposes only
+     boolean flags (Boolean(...)), never returning key values or fragments to the client.
+   - vite.config.ts (lines 7-65) defines no VITE_ prefixed secrets or global definitions.
+   - Full bundle inspection of /dist/assets/*.js confirms that no server environment keys,
+     private tokens, or credentials are compiled into the client distribution bundle.
+     References in /src/components/InferenceTesterModal.tsx (lines 467, 477) are purely
+     placeholder labels for optional user-provided transient test keys.
+
+
+4. EXPENSIVE OR AUTH-RELATED ENDPOINTS WITH NO RATE LIMITING
+   ---------------------------------------------------------
+   Verdict: CONFIRMED
+   Evidence:
+   - package.json (lines 14-26) contains no rate-limiting or throttling libraries
+     (such as express-rate-limit or rate-limiter-flexible).
+   - In /server.ts (lines 12-13), Express mounts only standard JSON body parsing:
+     app.use(express.json()), with zero global or route-level throttling middleware.
+   - In /server.ts (lines 604-681), the /api/gemini/run-inference route directly triggers
+     ai.models.generateContent on the Google GenAI SDK using server credentials with no
+     request limits, IP quotas, or concurrency limits.
+   - In /server.ts (lines 535-601), /api/gemini/ping executes live model generations with
+     no rate limiting.
+   - In /server.ts (lines 209-298, 301-383, 386-462, 465-532), endpoints dispatching
+     outbound HTTPS requests to Anthropic (api.anthropic.com) and OpenAI (api.openai.com)
+     have no throttling or IP rate limiting.
+
+
+5. FILE UPLOADS OR STORAGE BUCKETS READABLE WITHOUT AUTHENTICATION
+   ---------------------------------------------------------------
+   Verdict: NOT FOUND
+   Evidence:
+   - package.json (lines 14-38) contains no file upload or multipart libraries
+     (no multer, busboy, or formidable) and no cloud storage SDKs (@aws-sdk/client-s3,
+     @google-cloud/storage, @azure/storage-blob).
+   - /server.ts exposes no upload handling routes.
+   - The only file transmission endpoints in /server.ts are:
+     * Line 693: app.use(express.static(distPath)) - serves public compiled SPA assets.
+     * Lines 33-36: /api/download-zip - serves the static project-source.zip archive.
+
+
+6. BACKUP CONFIGURATION THAT HAS NEVER BEEN RESTORE-TESTED
+   -------------------------------------------------------
+   Verdict: NOT FOUND (within repository codebase)
+            UNVERIFIED (at cloud platform infrastructure level)
+   Evidence:
+   - There are no database dump scripts, backup automation scripts, or cron jobs in the
+     codebase (/scripts is empty; package.json defines only standard build/dev scripts).
+   - Since application state is stored locally within each user's browser localStorage
+     (/src/hooks/useQuotaStore.ts lines 8-11), there is no centralized database inside this
+     repository to back up or restore.
+   - Infrastructure-level disk or snapshot backups on Google Cloud Run are external to
+     the source repository.
+
+--------------------------------------------------------------------------------
+PART 2: FACTORS NOT DETERMINABLE FROM THIS CODEBASE ALONE
+--------------------------------------------------------------------------------
+1. Reverse Proxy / WAF Rate Limiting:
+   Whether upstream ingress layers (Nginx proxy, Cloudflare, Google Cloud Armor, or
+   Cloud Run concurrency settings) enforce external rate limits before requests hit port 3000.
+
+2. Production Secret Values & Scopes:
+   The actual permissions, project restrictions, or IP whitelists associated with the
+   GEMINI_API_KEY, ANTHROPIC_API_KEY, and OPENAI_API_KEY configured in runtime secrets.
+
+3. Upstream Budget Caps & Hard Billing Limits:
+   Whether hard spending caps or billing kill-switches have been configured in Google Cloud
+   Billing, Anthropic Console, or OpenAI Platform to prevent unbounded costs.
+
+4. Client-Side Browser Storage Policies:
+   Whether end-user environments (incognito windows, enterprise browser profiles, or strict
+   privacy extensions) clear or block localStorage persistence across sessions.
+
+--------------------------------------------------------------------------------
+PART 3: PRE-PRODUCTION & RELEASE TESTING CHECKLIST
+--------------------------------------------------------------------------------
+
+[ ] 1. BACKEND RATE LIMITING & ABUSE MITIGATION
+    - Install and configure express-rate-limit on /api/* routes (e.g. 15 requests/minute per IP).
+    - Add strict rate limiting on live inference endpoints (/api/gemini/run-inference,
+      /api/anthropic/run-inference, /api/openai/run-inference).
+    - Execute automated load tests (e.g. with curl, autocannon, or k6) to verify that the
+      server returns HTTP 429 Too Many Requests once thresholds are exceeded.
+
+[ ] 2. ORIGIN RESTRICTION & CORS HARDENING
+    - Implement CORS middleware so /api/* routes reject cross-origin requests originating
+      from unauthorized domains.
+    - If accessed from the Chrome Extension, allow only the specific extension ID origin.
+
+[ ] 3. UPSTREAM API SPEND CONTROLS & KILL-SWITCHES
+    - In Google Cloud Console: set billing budget alerts at 50%, 80%, and 100% of target budget.
+    - In OpenAI Platform: set a hard monthly usage limit ($ limit) under Organization > Billing.
+    - In Anthropic Console: configure monthly spend limits and alert recipients.
+    - Test application behavior when upstream APIs return 429 / 403 / zero balance responses
+      to ensure the UI displays actionable diagnostics without server crashes.
+
+[ ] 4. CLIENT STORAGE DURABILITY & PORTABILITY
+    - Test the application in Incognito / Private browsing mode to verify graceful fallback
+      if localStorage is blocked or wiped.
+    - Verify that the JSON configuration Export/Import feature accurately backs up and restores
+      all customized spaces, notification logs, and credit tracking history.
+
+[ ] 5. CHROME EXTENSION (MANIFEST V3) PACKAGE VERIFICATION
+    - Download the pre-packaged extension ZIP generated by the app.
+    - Unzip and load the unpacked extension in Google Chrome (chrome://extensions) with
+      Developer Mode active.
+    - Test that the background service worker alarm triggers periodic quota checks without
+      violating Manifest V3 Content Security Policy (CSP).
+    - Confirm toolbar icon badge updates when quota thresholds are breached.
+
+[ ] 6. PROGRESSIVE WEB APP (PWA) OFFLINE AUDIT
+    - Verify PWA installation on desktop and mobile platforms.
+    - Toggle browser DevTools to "Offline" mode and confirm that the service worker
+      reliably serves the app shell and cached quota metrics.
+
+[ ] 7. CONTAINER PERFORMANCE & COLD START BENCHMARKING
+    - Test the production container image (node dist/server.cjs) on Cloud Run.
+    - Verify that health probes on /api/health return HTTP 200 within 2 seconds of container boot.
+    - Verify that static assets from /dist are served with proper Cache-Control headers.
+
+================================================================================
+END OF REPORT
+================================================================================

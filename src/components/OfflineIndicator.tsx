@@ -21,8 +21,8 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600/90 border border-amber-500/50 backdrop-blur-md px-3.5 py-2 text-xs font-medium text-white shadow-xl animate-in slide-in-from-bottom-2">
-      <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-neutral-950/90 border border-amber-500/30 backdrop-blur-2xl px-3.5 py-2 text-xs font-medium text-amber-200 shadow-2xl shadow-black/90 animate-in slide-in-from-bottom-2">
+      <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
       <span>Offline Mode — Cached credit metrics active.</span>
     </div>
   );

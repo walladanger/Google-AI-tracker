@@ -60,23 +60,23 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-700/80 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
+      <div className="bg-neutral-950/90 backdrop-blur-2xl border border-white/[0.08] w-full max-w-lg rounded-2xl shadow-2xl shadow-black/90 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-sky-600/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
+        <div className="p-5 bg-neutral-950/90 border-b border-white/[0.08] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-white">
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Add Quota Space / Provider</h3>
-              <p className="text-xs text-slate-400">Track a new Gemini key, Antigravity pool, or inference provider</p>
+              <h3 className="text-sm font-semibold text-white tracking-tight">Add Quota Space / Provider</h3>
+              <p className="text-xs text-neutral-400">Track a new Gemini key, Antigravity pool, or inference provider</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 text-neutral-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,7 +85,7 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">
+            <label className="text-xs font-medium text-neutral-300 block mb-1.5">
               Space / Environment Name *
             </label>
             <input
@@ -94,19 +94,19 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Gemini 3.1 Pro Workspace, Claude Proxy, Vertex EU Quota"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SpaceCategory)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 transition"
               >
                 <option value="Consumer Subscriptions">Consumer Subscriptions (Claude Pro, ChatGPT Plus)</option>
                 <option value="Developer APIs">Developer APIs (Anthropic, OpenAI)</option>
@@ -120,7 +120,7 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 Tier / Account Type
               </label>
               <input
@@ -128,7 +128,7 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
                 value={tier}
                 onChange={(e) => setTier(e.target.value)}
                 placeholder="e.g., Free Tier, Pay-As-You-Go, Team"
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 transition"
               />
             </div>
           </div>
@@ -136,38 +136,38 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
           {/* Rate Limits */}
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 RPM Limit
               </label>
               <input
                 type="number"
                 value={rpmLimit}
                 onChange={(e) => setRpmLimit(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/40 transition"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 TPM Limit
               </label>
               <input
                 type="number"
                 value={tpmLimit}
                 onChange={(e) => setTpmLimit(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/40 transition"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 RPD Limit
               </label>
               <input
                 type="number"
                 value={rpdLimit}
                 onChange={(e) => setRpdLimit(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/40 transition"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
           {/* Credit & Unit */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 Credit / Usage Limit
               </label>
               <input
@@ -183,18 +183,18 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
                 step="any"
                 value={creditLimit}
                 onChange={(e) => setCreditLimit(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 transition"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 Credit Unit
               </label>
               <select
                 value={creditUnit}
                 onChange={(e) => setCreditUnit(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 transition"
               >
                 <option value="USD">USD ($ Budget)</option>
                 <option value="credits">Credits</option>
@@ -206,13 +206,13 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
 
           {/* Renewal schedule */}
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">
+            <label className="text-xs font-medium text-neutral-300 block mb-1.5">
               Renewal Period
             </label>
             <select
               value={renewalPeriod}
               onChange={(e) => setRenewalPeriod(e.target.value as QuotaPeriod)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+              className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 transition"
             >
               <option value="daily-utc">Daily (at 00:00 UTC - Google AI Studio standard)</option>
               <option value="hourly">Hourly Rolling Window (Antigravity standard)</option>
@@ -222,7 +222,7 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">
+            <label className="text-xs font-medium text-neutral-300 block mb-1.5">
               Description (Optional)
             </label>
             <textarea
@@ -230,21 +230,21 @@ export const AddSpaceModal: React.FC<AddSpaceModalProps> = ({
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Notes on usage, projects, or API keys..."
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 resize-none"
+              className="w-full bg-neutral-900/80 border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white/40 resize-none transition"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <div className="pt-4 border-t border-white/[0.08] flex justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-5 py-2 rounded-xl shadow-lg transition cursor-pointer"
+              className="bg-white text-black hover:bg-neutral-200 text-xs font-semibold px-5 py-2 rounded-xl shadow-md transition cursor-pointer"
             >
               Add Space
             </button>

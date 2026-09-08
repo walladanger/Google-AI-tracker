@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { SpaceQuota, NotificationAlert, UsageLogItem, QuotaPeriod } from '../types';
+import { SpaceQuota, NotificationAlert, UsageLogItem, QuotaPeriod, ColorSchemePreset } from '../types';
 import { INITIAL_SPACES, calculateNextRenewal } from '../data/defaultSpaces';
 import { sounds } from '../utils/audio';
 import { NotificationService } from '../utils/notifications';
+import { DEFAULT_THEME } from '../utils/theme';
 
 const SPACES_KEY = 'gemini_spaces_v2';
 const ALERTS_KEY = 'gemini_alerts_v1';
@@ -59,6 +60,27 @@ export function useQuotaStore() {
     } catch {}
     return true;
   });
+
+  const [colorScheme, setColorSchemeState] = useState<ColorSchemePreset>(() => {
+    if (typeof window === 'undefined') return DEFAULT_THEME;
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY);
+      if (saved) {
+        const s = JSON.parse(saved);
+        if (s.colorScheme) return s.colorScheme;
+      }
+    } catch {}
+    return DEFAULT_THEME;
+  });
+
+  const setColorScheme = useCallback((scheme: ColorSchemePreset) => {
+    setColorSchemeState(scheme);
+    try {
+      const current = localStorage.getItem(SETTINGS_KEY);
+      const parsed = current ? JSON.parse(current) : {};
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...parsed, colorScheme: scheme }));
+    } catch {}
+  }, []);
 
   const [currentTime, setCurrentTime] = useState<number>(Date.now());
   const spacesRef = useRef(spaces);
@@ -334,6 +356,8 @@ export function useQuotaStore() {
     currentTime,
     soundEnabled,
     toggleSound,
+    colorScheme,
+    setColorScheme,
     recordUsage,
     resetSpaceUsage,
     resetAllToDefault,

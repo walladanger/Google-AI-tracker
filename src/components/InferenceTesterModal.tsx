@@ -350,23 +350,23 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-700/80 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
+      <div className="bg-neutral-950/90 backdrop-blur-2xl border border-white/[0.08] w-full max-w-xl rounded-2xl shadow-2xl shadow-black/90 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-sky-600/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
+        <div className="p-4 bg-neutral-950/90 border-b border-white/[0.08] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-white">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Live Inference &amp; Quota Tester</h3>
-              <p className="text-xs text-slate-400">Run prompts to test real-time credit consumption and rate limits</p>
+              <h3 className="text-sm font-semibold text-white tracking-tight">Live Inference &amp; Quota Tester</h3>
+              <p className="text-xs text-neutral-400">Run prompts to test real-time credit consumption and rate limits</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 text-neutral-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -376,16 +376,16 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
         <div className="p-5 space-y-4 overflow-y-auto">
           {/* Target Space Selection */}
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+            <label className="text-xs font-medium text-neutral-300 block mb-1.5">
               Select Target Space / Provider
             </label>
             <select
               value={selectedSpaceId}
               onChange={(e) => setSelectedSpaceId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+              className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30 transition"
             >
               {spaces.map((s) => (
-                <option key={s.id} value={s.id}>
+                <option key={s.id} value={s.id} className="bg-neutral-900 text-white">
                   {s.name} ({s.category} — {s.creditUnit === 'USD' ? `$${s.creditUsed.toFixed(2)}/$${s.creditLimit.toFixed(2)}` : `${s.creditUsed}/${s.creditLimit} ${s.creditUnit}`})
                 </option>
               ))}
@@ -395,64 +395,64 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
           {/* Model Selection & Mode Display */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 {isConsumerChat ? 'Consumer Model Used' : 'Model Engine'}
               </label>
               {isAnthropic ? (
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30 transition"
                 >
-                  <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (Active - 10,000 RPM)</option>
-                  <option value="claude-sonnet-4-5-20250929">Claude Sonnet 4.5</option>
-                  <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
-                  <option value="claude-3-5-haiku-20241022">Claude 3.5 Haiku</option>
-                  <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+                  <option value="claude-haiku-4-5-20251001" className="bg-neutral-900 text-white">Claude Haiku 4.5 (Active - 10,000 RPM)</option>
+                  <option value="claude-sonnet-4-5-20250929" className="bg-neutral-900 text-white">Claude Sonnet 4.5</option>
+                  <option value="claude-sonnet-4-6" className="bg-neutral-900 text-white">Claude Sonnet 4.6</option>
+                  <option value="claude-3-5-haiku-20241022" className="bg-neutral-900 text-white">Claude 3.5 Haiku</option>
+                  <option value="claude-3-5-sonnet-20241022" className="bg-neutral-900 text-white">Claude 3.5 Sonnet</option>
                 </select>
               ) : isOpenAI ? (
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30 transition"
                 >
-                  <option value="gpt-4o-mini">gpt-4o-mini (Fast &amp; Cheap)</option>
-                  <option value="gpt-4o">gpt-4o (Omni Flagship)</option>
-                  <option value="o1-mini">o1-mini (Reasoning)</option>
+                  <option value="gpt-4o-mini" className="bg-neutral-900 text-white">gpt-4o-mini (Fast &amp; Cheap)</option>
+                  <option value="gpt-4o" className="bg-neutral-900 text-white">gpt-4o (Omni Flagship)</option>
+                  <option value="o1-mini" className="bg-neutral-900 text-white">o1-mini (Reasoning)</option>
                 </select>
               ) : isConsumerChat ? (
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30 transition"
                 >
-                  <option value="claude-3-7-sonnet">Claude 3.7 Sonnet (claude.ai)</option>
-                  <option value="gpt-4o">GPT-4o (chatgpt.com)</option>
-                  <option value="o1">OpenAI o1 Reasoning</option>
-                  <option value="gemini-2-flash">Gemini Advanced Web</option>
+                  <option value="claude-3-7-sonnet" className="bg-neutral-900 text-white">Claude 3.7 Sonnet (claude.ai)</option>
+                  <option value="gpt-4o" className="bg-neutral-900 text-white">GPT-4o (chatgpt.com)</option>
+                  <option value="o1" className="bg-neutral-900 text-white">OpenAI o1 Reasoning</option>
+                  <option value="gemini-2-flash" className="bg-neutral-900 text-white">Gemini Advanced Web</option>
                 </select>
               ) : (
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30 transition"
                 >
-                  <option value="gemini-3.6-flash">gemini-3.6-flash (Recommended &amp; Fast)</option>
-                  <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                  <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
-                  <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
-                  <option value="antigravity-reasoner">Antigravity Thinking Agent</option>
+                  <option value="gemini-3.6-flash" className="bg-neutral-900 text-white">gemini-3.6-flash (Recommended &amp; Fast)</option>
+                  <option value="gemini-3.8-flash" className="bg-neutral-900 text-white">gemini-3.8-flash</option>
+                  <option value="gemini-3.1-pro-preview" className="bg-neutral-900 text-white">gemini-3.1-pro-preview</option>
+                  <option value="gemini-3.1-flash-lite" className="bg-neutral-900 text-white">gemini-3.1-flash-lite</option>
+                  <option value="antigravity-reasoner" className="bg-neutral-900 text-white">Antigravity Thinking Agent</option>
                 </select>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+              <label className="text-xs font-medium text-neutral-300 block mb-1.5">
                 Current Space Status
               </label>
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-300 flex items-center justify-between">
+              <div className="bg-neutral-900/90 border border-white/[0.08] rounded-xl p-2 text-xs text-neutral-300 flex items-center justify-between">
                 <span>{currentSpace?.creditUnit === 'msgs' ? 'Rolling Window' : `RPM: ${currentSpace?.rpmUsed}/${currentSpace?.rpmLimit}`}</span>
-                <span className="font-bold text-sky-400">
+                <span className="font-semibold text-white">
                   {Math.round((currentSpace?.creditUsed / (currentSpace?.creditLimit || 1)) * 100)}% Used
                 </span>
               </div>
@@ -461,12 +461,12 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
 
           {/* API Key Input for Anthropic or OpenAI if user wants to test custom key */}
           {(isAnthropic || isOpenAI) && (
-            <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl space-y-2.5">
+            <div className="bg-neutral-900/70 border border-white/[0.08] p-3 rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-300">
+                <label className="text-xs font-medium text-neutral-300">
                   {isAnthropic ? 'Anthropic Standard API Key (sk-ant-api03...)' : 'OpenAI API Key (sk-...)'}
                 </label>
-                <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/40">
+                <span className="text-[10px] text-emerald-400 font-medium bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">
                   {isAnthropic ? 'No Admin Key Needed' : 'Direct Telemetry'}
                 </span>
               </div>
@@ -475,25 +475,25 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
                 value={customApiKey}
                 onChange={(e) => setCustomApiKey(e.target.value)}
                 placeholder={isAnthropic ? "sk-ant-api03... (Leave blank if configured in secrets)" : "sk-... (Leave blank if configured in secrets)"}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-sky-500"
+                className="w-full bg-neutral-950 border border-white/[0.08] rounded-lg px-3 py-1.5 text-xs text-white placeholder-neutral-500 font-mono focus:outline-none focus:border-white/30"
               />
 
               {isAnthropic && (
                 <div>
-                  <label className="text-[11px] font-medium text-slate-400 block mb-1">
-                    Anthropic Workspace ID (wrkspc_...) <span className="text-slate-500 font-normal">— only needed if key is unscoped</span>
+                  <label className="text-[11px] font-medium text-neutral-400 block mb-1">
+                    Anthropic Workspace ID (wrkspc_...) <span className="text-neutral-500 font-normal">— only needed if key is unscoped</span>
                   </label>
                   <input
                     type="text"
                     value={workspaceId}
                     onChange={(e) => setWorkspaceId(e.target.value)}
                     placeholder="wrkspc_01... (Optional if key created inside a workspace)"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-sky-500"
+                    className="w-full bg-neutral-950 border border-white/[0.08] rounded-lg px-3 py-1 text-xs text-white placeholder-neutral-500 font-mono focus:outline-none focus:border-white/30"
                   />
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+              <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-0.5">
                 <span>
                   {isAnthropic 
                     ? "Live rate-limit headers read directly from Anthropic servers." 
@@ -503,7 +503,7 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
                   type="button"
                   onClick={handleProbeHeaders}
                   disabled={isLoading}
-                  className="text-sky-400 hover:text-sky-300 font-semibold underline cursor-pointer disabled:opacity-50"
+                  className="text-neutral-200 hover:text-white font-medium underline cursor-pointer disabled:opacity-50"
                 >
                   Quick Probe Live Headers
                 </button>
@@ -513,12 +513,12 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
 
           {/* Consumer Chat Quick Logger Box */}
           {isConsumerChat && (
-            <div className="bg-purple-950/30 border border-purple-800/40 p-3.5 rounded-xl space-y-2">
-              <div className="flex items-center gap-2 text-purple-300 text-xs font-semibold">
-                <Clock className="w-4 h-4 text-purple-400" />
+            <div className="bg-neutral-900/70 border border-white/[0.1] p-3.5 rounded-xl space-y-2">
+              <div className="flex items-center gap-2 text-neutral-200 text-xs font-semibold">
+                <Clock className="w-4 h-4 text-neutral-400" />
                 <span>Consumer Chat Rolling Tracker ($20/mo Web Chat)</span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-[11px] text-neutral-300 leading-relaxed">
                 Consumer web chat accounts (Claude Pro &amp; ChatGPT Plus) do not offer public usage APIs. 
                 Click below each time you prompt on the web to keep an exact, second-by-second countdown until your limit window resets.
               </p>
@@ -532,7 +532,7 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
                       text: `Logged +1 message to ${currentSpace.name}. Remaining: ${Math.max(0, currentSpace.creditLimit - (currentSpace.creditUsed + 1))} msgs.`,
                     });
                   }}
-                  className="flex-1 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold py-2 rounded-lg transition shadow cursor-pointer"
+                  className="flex-1 bg-white text-black hover:bg-neutral-200 text-xs font-bold py-2 rounded-lg transition shadow cursor-pointer"
                 >
                   +1 Prompt Sent
                 </button>
@@ -545,7 +545,7 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
                       text: `Logged +3 burst messages to ${currentSpace.name}.`,
                     });
                   }}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer"
+                  className="bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.08] text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer"
                 >
                   +3 Burst
                 </button>
@@ -555,33 +555,33 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
 
           {/* Prompt input */}
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+            <label className="text-xs font-medium text-neutral-300 block mb-1.5">
               {isConsumerChat ? 'Prompt Snippet / Notes (Optional)' : 'Test Prompt'}
             </label>
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               rows={2}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 resize-none font-sans"
+              className="w-full bg-neutral-900/90 border border-white/[0.08] rounded-xl p-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white/30 resize-none font-sans"
               placeholder="Enter prompt to execute inference..."
             />
           </div>
 
           {/* Execution Result Box */}
           {lastResult.status === 'success' && (
-            <div className="bg-slate-950 border border-emerald-800/60 rounded-xl p-3.5 space-y-2 animate-in fade-in">
+            <div className="bg-neutral-900/90 border border-emerald-500/30 rounded-xl p-3.5 space-y-2 animate-in fade-in">
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Inference Executed &amp; Quota Deducted</span>
                 </span>
-                <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px]">
+                <div className="flex items-center gap-3 text-neutral-400 font-mono text-[11px]">
                   <span>{lastResult.tokens} tokens</span>
                   <span>{lastResult.latencyMs}ms</span>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-200 bg-slate-900 p-2.5 rounded-lg font-mono border border-slate-800 leading-relaxed max-h-32 overflow-y-auto">
+              <p className="text-xs text-neutral-200 bg-black/60 p-2.5 rounded-lg font-mono border border-white/[0.06] leading-relaxed max-h-32 overflow-y-auto">
                 {lastResult.text}
               </p>
             </div>
@@ -589,10 +589,10 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-2.5">
+        <div className="p-4 bg-neutral-950/90 border-t border-white/[0.08] flex items-center justify-end gap-2.5">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
           >
             Close
           </button>
@@ -600,7 +600,7 @@ export const InferenceTesterModal: React.FC<InferenceTesterModalProps> = ({
           <button
             onClick={handleRunInference}
             disabled={isLoading}
-            className="flex items-center gap-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 disabled:opacity-50 text-white text-xs font-semibold px-5 py-2 rounded-xl shadow-lg transition cursor-pointer"
+            className="flex items-center gap-2 bg-white text-black hover:bg-neutral-200 disabled:opacity-50 text-xs font-semibold px-5 py-2 rounded-xl shadow-lg transition cursor-pointer"
           >
             {isLoading ? (
               <>

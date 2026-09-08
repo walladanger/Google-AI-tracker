@@ -83,3 +83,31 @@ export interface NotificationAlert {
 }
 
 export type ViewMode = 'dashboard' | 'taskbar-widget' | 'extension-popup';
+
+export type ColorSchemePreset = 
+  | 'vercel-noir'
+  | 'shadcn-zinc'
+  | 'aceternity-neon'
+  | 'ember-foundation'
+  | 'cyber-emerald';
+
+export interface ThemeConfig {
+  id: ColorSchemePreset;
+  name: string;
+  tagline: string;
+  inspiration: string;
+  colors: {
+    bg: string;
+    card: string;
+    cardHover: string;
+    border: string;
+    accent: string;
+    accentHover: string;
+    accentGlow: string;
+    accentText: string;
+    badgeBg: string;
+    badgeBorder: string;
+    badgeText: string;
+    meterFill: string;
+  };
+}
