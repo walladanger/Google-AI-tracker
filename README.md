@@ -21,6 +21,8 @@ extension to monitor limits across tabs.
 an integrated Inference Tester Modal.
 * **Customizable Themes:** Switch between various themes and UI appearances with
 persistent storage.
+* **Local Storage & Security:** Quota and space data is stored locally in the
+browser (`localStorage`), while API keys remain securely on the server side.
 * **Offline Indicator:** Seamlessly detect and indicate offline states while
 maintaining application stability.
 
@@ -28,7 +30,7 @@ maintaining application stability.
 
 ```mermaid
 flowchart TD
-    A[Client App - src/App.tsx] -->|Uses| B[State Management - src/hooks/useQuotaStore.ts]
+    A[Client App - src/App.tsx] -->|Uses| B[Local State Hook - src/hooks/useQuotaStore.ts]
     A -->|Renders| C[UI Components - src/components/]
     C -->|Interacts| B
     B -->|API Calls| D[Express Backend - server.ts]
@@ -37,21 +39,29 @@ flowchart TD
 
 The React frontend (`src/App.tsx`) provides the primary user interface and
 coordinates various modals and widgets. Application state, including quotas and
-configuration, is centrally managed by Zustand in `src/hooks/useQuotaStore.ts`.
-The frontend communicates with the Node.js Express server (`server.ts`), which
-acts as an intermediary to securely proxy requests to external AI provider APIs.
+configuration, is managed by a plain React hook (`useState`/`useEffect`) in
+`src/hooks/useQuotaStore.ts`, persisting data to `localStorage`. The frontend
+communicates with the Node.js Express server (`server.ts`), which serves the Vite
+app in development via `tsx`, runs on fixed port `3000`, and securely proxies
+requests to external AI providers.
+
+The backend exposes several API endpoints: `/api/health`, `/api/presets`,
+`/api/keys-status`, provider statuses at `/api/{anthropic,openai}/status`,
+inference tests at `/api/{anthropic,openai,gemini}/run-inference`, and utilities
+`/api/download-zip` and `/api/download-audit-report`.
 
 ## Quick start
 
 **Prerequisites:** Bun or Node.js.
 
-Install dependencies:
+Set up configuration and install dependencies:
 
 ```bash
+cp .env.example .env
 bun install
 ```
 
-Run the development server:
+Run the development server (`tsx server.ts` → open `http://localhost:3000`):
 
 ```bash
 bun run dev
@@ -69,21 +79,25 @@ Start the production server:
 bun run start
 ```
 
-Run the type checker/linter:
+Run the type checker/linter (`tsc --noEmit`):
 
 ```bash
 bun run lint
 ```
 
+_Note: No test script currently exists._
+
 ## Configuration
 
 | Environment Variable | Purpose | Default |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Required for Gemini AI API calls. | `MY_GEMINI_API_KEY` |
-| `APP_URL` | The URL where this applet is hosted. | `MY_APP_URL` |
-| `ANTHROPIC_API_KEY` | Optional developer key for Anthropic API access. | (None) |
-| `ANTHROPIC_WORKSPACE_ID` | Optional Workspace ID. | (None) |
-| `OPENAI_API_KEY` | Optional developer key for OpenAI API access. | (None) |
+| `GEMINI_API_KEY` | Required for Gemini AI API calls. | (None — copy `.env.example` to `.env`) |
+| `ANTHROPIC_API_KEY` | Optional developer key for Anthropic API access. | (None — copy `.env.example` to `.env`) |
+| `ANTHROPIC_WORKSPACE_ID` | Optional Workspace ID. | (None — copy `.env.example` to `.env`) |
+| `OPENAI_API_KEY` | Optional developer key for OpenAI API access. | (None — copy `.env.example` to `.env`) |
+| `DISABLE_HMR` | Optionally disables Hot Module Replacement during development. | (None) |
+
+_Note: Port configuration is fixed at `3000` via `server.ts`._
 
 ## Screenshots
 
@@ -96,6 +110,6 @@ _Screenshot coming soon._
 
 ## License & credits
 
-No license specified.
+No license file yet (all rights reserved).
 
-Based on React and Vite.
+Originally generated with Google AI Studio.
